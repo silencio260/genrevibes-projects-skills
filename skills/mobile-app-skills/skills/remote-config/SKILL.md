@@ -5,6 +5,38 @@ description: "Connect typed remote configuration, refresh, shared policy binders
 
 # Remote config
 
+## Owner rule: the local file and Firebase are always in sync
+
+An app's `config/remote_config.json` and its live Firebase Remote Config
+template must always hold the same keys, values, types, descriptions, groups
+and conditions. **When the owner asks for any Remote Config change** (a value,
+a new or removed key, turning a feature or ad on or off), that request is the
+direction to publish: edit the local file **and** upload it in the same task,
+without asking again. Never change only one side.
+
+1. **Read the live template first:**
+   `firebase remoteconfig:get --project <id> -o live.json` (into the scratchpad).
+2. **Compare before editing.** Diff every key: value, `valueType`,
+   description, group, `conditionalValues`, and the template's `conditions`.
+   If they already differ, report each difference. Keep live conditions and
+   anything changed in the console (pull those into the local file), push
+   local-only keys up, and resolve value conflicts with the owner before
+   publishing if the intended side is not clear.
+3. **Edit the local file** (`config/remote_config.json`). For a new key, also
+   add the typed key to the app's schema in code: the app refuses to start
+   when a schema key is missing from the bundled file.
+4. **Build the upload from the live template plus the change**, so console
+   conditions and unrelated keys are never lost. Point a scratch
+   `firebase.json` at it (`{"remoteconfig": {"template": "merged.json"}}`) and
+   run `firebase deploy --only remoteconfig --project <id>` from that folder.
+5. **Read it back and diff again.** Fetch the live template and confirm zero
+   differences with the local file. Report the new version number
+   (`firebase remoteconfig:versions:list --limit 1`). Earlier versions stay
+   available for rollback.
+
+A change reaches users only on builds whose code reads the key; say so when a
+key is new. Keys the code reads once at start-up apply from the next launch.
+
 Use `RemoteConfigCoordinator` with the selected provider. Firebase is optional;
 the kit also has a SharedPreferences adapter for local configuration.
 
@@ -30,7 +62,8 @@ supported one.
 Preserve existing production key spellings, including
 `time_before_first_rewared_ad`. For an existing app, compare its remote values
 and conditions before adopting the template. Do not replace live policy with
-new defaults or publish a template unless requested.
+new defaults. Publish only as part of a Remote Config change the owner asked
+for, and then always (see the owner rule above).
 
 Every app must have a populated, Firebase-format `config/remote_config.json`
 ([required project files](../../../../AGENTS.md#required-project-files)),
@@ -40,7 +73,8 @@ defaults and as the source for a future Firebase upload or merge. Preserve typed
 schema validation and cached/remote precedence. When updating the shared template,
 review the changes into each app copy instead of overwriting its custom values.
 Before publishing, compare against the current Firebase template and preserve
-remote conditions and unrelated keys; publication still requires user direction.
+remote conditions and unrelated keys. An owner-requested change is published in
+the same task, so the two never drift (owner rule above).
 
 The "Analytics providers" group holds per-provider kill switches
 (`analytics_mixpanel_enabled`, `analytics_posthog_enabled`, default `true`).
@@ -85,7 +119,7 @@ is not proof that the app observes it.
 
 ### Publish the app template
 
-When the user asks to publish, deploy the app copy with the Firebase CLI. Lunaris
+Follow the owner rule at the top for every requested change. Lunaris
 points `backend/firebase.json` at it:
 
 ```json
@@ -109,8 +143,9 @@ scattered through widgets.
 
 For an existing app, compare its published conditions as well as default values.
 Copying a template over a production configuration can erase regional or version
-conditions. Prepare a proposed template change for review; do not publish it as
-part of editing local skills or source.
+conditions. A schema or template change made while editing skills or source,
+without an owner request to change Remote Config, is prepared for review, not
+published; once the owner asks for the change, sync both sides as above.
 
 On fetch failure, retain usable defaults/cached policy and expose the failure.
 Do not block app navigation waiting indefinitely for fresh remote values.

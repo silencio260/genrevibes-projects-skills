@@ -60,8 +60,10 @@ of the current task if it is in scope, or report it as missing.
   populated with that app's values, tracked in Git. It is the bundled default
   and the file uploaded to Firebase. Start a new one from
   [the shared template](skills/mobile-app-skills/skills/remote-config/remote_config_template.json).
-  Uploading still requires the user's request; see
-  [remote config](skills/mobile-app-skills/skills/remote-config/SKILL.md).
+  It must always match the live Firebase template: when the owner asks for a
+  Remote Config change, edit this file and upload it in the same task, then
+  read Firebase back to confirm they match; see
+  [remote config](skills/mobile-app-skills/skills/remote-config/SKILL.md#owner-rule-the-local-file-and-firebase-are-always-in-sync).
 - `app_screenshots/` — raw app screenshots for store listings and promotions.
   It is listed in `.gitignore` (`/app_screenshots/`) and never committed; see
   [large media](skills/commit-policy/SKILL.md#large-media-screenshots-marketing-and-design-files).

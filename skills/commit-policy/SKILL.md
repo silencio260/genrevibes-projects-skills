@@ -19,6 +19,15 @@ description: "Apply the user's commit and publication scope in GenRevibes reposi
   the changed repositories and relevant validation. Do not demand a commit as
   the last step of an otherwise complete task.
 
+## Branch naming
+
+Use a prefix for the type of work and a short, kebab-case name that describes
+the change. Examples include `feat/download-notifications`,
+`fix/duplicate-downloads`, `chore/update-dependencies`,
+`archive/apk-size-reduction-attempt`, and `release/1.0.9-crash-anr-fixes`.
+Exclude app names, AI names, tool names, and session or execution modes from
+branch names. Never use `codex/` or `claude/` as a branch prefix.
+
 ## Large media: screenshots, marketing and design files
 
 App screenshots, Play Store art (screenshots, feature graphics, promo
